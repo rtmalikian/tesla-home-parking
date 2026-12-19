@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tesla-home-parking"
+version = "0.1.0"
+description = "Tesla Home Parking — save many parking spots for one home (garage, driveway, either corner street, garden pad and more) and let your Tesla choose the right one, with OpenAI-compatible AI endpoints, a pluggable LLM backend, and a deterministic offline fallback"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Raphael Malikian", email = "rtmalikian@gmail.com" }]
+keywords = ["tesla", "fleet-api", "openai-compatible", "llm", "ai", "parking", "autopark", "fsd", "home-garage", "arrival-options", "ev", "model-3", "model-y", "cybertruck"]
+dependencies = [
+    "requests>=2.31",
+    "python-dotenv>=1.0",
+]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Home Automation",
+]
+
+[project.scripts]
+thpark = "tesla_home_parking.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/rtmalikian/tesla-home-parking"
+Issues = "https://github.com/rtmalikian/tesla-home-parking/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

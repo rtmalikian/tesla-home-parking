@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesla Home Parking — corner-lot demo</title>
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --line:#30363d; --text:#e6edf3; --muted:#9da7b1; --accent:#3fb950; --warn:#d29922; --bad:#f85149; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:880px; margin:0 auto; padding:20px 16px 48px; }
+  h1 { font-size:1.5rem; margin:.2em 0 .1em; }
+  .sub { color:var(--muted); margin:.2em 0 1em; }
+  .badge { display:inline-block; background:var(--warn); color:#111; font-weight:700; font-size:.72rem; padding:.15em .5em; border-radius:6px; vertical-align:middle; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin:12px 0; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:1px solid var(--line); background:#0d1117; color:var(--text); padding:.45em .8em; border-radius:999px; cursor:pointer; font-size:.92rem; }
+  .chip.on { background:var(--accent); border-color:var(--accent); color:#08130a; font-weight:600; }
+  svg { width:100%; height:auto; display:block; }
+  .spot { cursor:pointer; }
+  .spot rect { fill:#21262d; stroke:#8b949e; stroke-width:1.4; rx:6; }
+  .spot text { fill:var(--text); font-size:11px; text-anchor:middle; pointer-events:none; }
+  .spot.chosen rect { fill:#12351b; stroke:var(--accent); stroke-width:2.6; }
+  .spot.excluded rect { fill:#2a1517; stroke:var(--bad); stroke-dasharray:4 3; opacity:.75; }
+  .spot.manual rect { stroke:var(--warn); stroke-width:2.6; }
+  .road { fill:#1c2128; }
+  .roadlabel { fill:var(--muted); font-size:12px; }
+  .house { fill:#21262d; stroke:#8b949e; }
+  .houselabel { fill:var(--muted); font-size:11px; text-anchor:middle; }
+  .chosen-name { font-size:1.25rem; font-weight:700; color:var(--accent); }
+  ul { margin:.4em 0; padding-left:1.2em; }
+  .muted { color:var(--muted); }
+  .warn { color:var(--warn); }
+  a { color:#58a6ff; }
+  code { background:#0d1117; border:1px solid var(--line); border-radius:6px; padding:.1em .35em; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  select { background:#0d1117; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:.45em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tesla Home Parking <span class="badge">DEMO DATA</span></h1>
+  <p class="sub">Tesla gives each destination five fixed arrival choices. A corner home has more.
+  Toggle tonight's conditions — or tap a spot to demand it — and watch the chooser pick, with reasons.
+  This page mirrors the real rules engine in the <a href="https://github.com/rtmalikian/tesla-home-parking">open-source app</a>.</p>
+
+  <div class="card">
+    <strong>Tonight</strong>
+    <div class="chips" id="chips"></div>
+    <div class="row">
+      <label class="muted">Day:
+        <select id="day">
+          <option value="0">Monday</option><option value="1">Tuesday</option>
+          <option value="2">Wednesday</option><option value="3">Thursday</option>
+          <option value="4">Friday</option><option value="5">Saturday</option>
+          <option value="6">Sunday</option>
+        </select>
+      </label>
+      <span class="muted">Street sweeping: Front Road Mon, Side Road Tue.</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <svg viewBox="0 0 640 420" role="img" aria-label="Corner lot map with six parking spots">
+      <!-- roads -->
+      <rect class="road" x="0" y="330" width="640" height="70"></rect>
+      <rect class="road" x="520" y="0" width="90" height="420"></rect>
+      <text class="roadlabel" x="16" y="370">Front Road →</text>
+      <text class="roadlabel" x="540" y="240">Side</text>
+      <text class="roadlabel" x="540" y="256">Road</text>
+      <!-- house -->
+      <rect class="house" x="170" y="120" width="180" height="110"></rect>
+      <text class="houselabel" x="260" y="170">HOUSE</text>
+      <text class="houselabel" x="260" y="186">(corner lot)</text>
+      <!-- spots -->
+      <g class="spot" data-id="garage"><rect x="370" y="120" width="120" height="56"></rect>
+        <text x="430" y="144">Garage</text><text x="430" y="159">back in · charger</text></g>
+      <g class="spot" data-id="driveway"><rect x="370" y="196" width="120" height="50"></rect>
+        <text x="430" y="218">Driveway</text><text x="430" y="233">charger · guests</text></g>
+      <g class="spot" data-id="sidegate"><rect x="40" y="150" width="110" height="56"></rect>
+        <text x="95" y="174">Side gate pad</text><text x="95" y="189">covered · gate</text></g>
+      <g class="spot" data-id="garden"><rect x="380" y="30" width="120" height="56"></rect>
+        <text x="440" y="54">Garden pad</text><text x="440" y="69">gravel · gate</text></g>
+      <g class="spot" data-id="front"><rect x="150" y="336" width="150" height="40"></rect>
+        <text x="225" y="354">Front Road curb</text><text x="225" y="368">sweep Mon</text></g>
+      <g class="spot" data-id="side"><rect x="528" y="90" width="74" height="120"></rect>
+        <text x="565" y="142">Side Road</text><text x="565" y="157">curb · shady</text><text x="565" y="172">sweep Tue</text></g>
+    </svg>
+    <p class="muted">Tap any spot to say “park there” — your choice wins, with a warning if it fights a need.</p>
+  </div>
+
+  <div class="card" id="result"></div>
+
+  <div class="card">
+    <strong>What Tesla does today vs. this app</strong>
+    <ul>
+      <li>Today: five fixed Arrival Options (Home Garage, Driveway, Parking Garage, Parking Lot, Street) — one “Street” for both corner roads, no garden/side-gate spots, no back-in choice.</li>
+      <li>This app today: sends the approach waypoint on the correct road plus the exact spot pin via the Fleet API; FSD/Autopark drives.</li>
+      <li>Proposed: <code>arrival_spot_request</code> with orientation and fallbacks — see the repo's API_PROPOSAL.md.</li>
+    </ul>
+    <p class="muted">Try it: <code>thpark simulate</code> runs this corner-lot week in your terminal. No real car is connected on this page.</p>
+  </div>
+</main>
+<script>
+const SPOTS = [
+ {id:"garage", name:"Garage - back in to charge", type:"home_garage", tesla:"Home Garage", road:"Front Road", priority:10, charger:true, covered:true, shade:"full", orientation:"back in", sentry:false, reserveGuests:false, sweep:-1, soft:false},
+ {id:"driveway", name:"Driveway - left side", type:"driveway", tesla:"Driveway", road:"Front Road", priority:20, charger:true, covered:false, shade:"none", orientation:"pull in", sentry:false, reserveGuests:true, sweep:-1, soft:false},
+ {id:"front", name:"Front Road curb", type:"street", tesla:"Street", road:"Front Road", priority:40, charger:false, covered:false, shade:"none", orientation:"either", sentry:true, reserveGuests:false, sweep:0, soft:false},
+ {id:"side", name:"Side Road curb - shady", type:"street", tesla:"Street", road:"Side Road", priority:35, charger:false, covered:false, shade:"afternoon", orientation:"either", sentry:true, reserveGuests:false, sweep:1, soft:false},
+ {id:"garden", name:"Garden pad", type:"garden_pad", tesla:null, road:"Side Road", priority:45, charger:false, covered:false, shade:"morning", orientation:"pull in", sentry:true, reserveGuests:false, sweep:-1, soft:true},
+ {id:"sidegate", name:"Side gate pad", type:"side_yard", tesla:null, road:"Front Road", priority:30, charger:false, covered:true, shade:"full", orientation:"back in", sentry:true, reserveGuests:false, sweep:-1, soft:false},
+];
+const state = { rain:false, guests:false, charge:false, hot:false, garageTaken:false, manual:null };
+const CHIPS = [
+ ["rain","Raining"],["guests","Guests coming"],["charge","Need 80% by 6 AM (38% now)"],
+ ["hot","Hot afternoon 34°C"],["garageTaken","Garage taken by other Tesla"]
+];
+const chipsEl = document.getElementById("chips");
+CHIPS.forEach(([key,label])=>{
+  const b=document.createElement("button"); b.className="chip"; b.textContent=label;
+  b.onclick=()=>{ state[key]=!state[key]; b.classList.toggle("on",state[key]); render(); };
+  chipsEl.appendChild(b);
+});
+document.getElementById("day").onchange = render;
+document.querySelectorAll(".spot").forEach(g=>{
+  g.addEventListener("click",()=>{ state.manual = state.manual===g.dataset.id? null : g.dataset.id; render(); });
+});
+
+function evaluate(){
+  const day = parseInt(document.getElementById("day").value,10);
+  const ranked=[], excluded=[], warnings=[];
+  SPOTS.forEach(s=>{
+    let block=null;
+    if (state.garageTaken && s.id==="garage") block="another car is already parked there";
+    else if (day===s.sweep) block="no parking today (street sweeping)";
+    else if (state.guests && s.reserveGuests) block="kept free for your guests";
+    else if (state.rain && s.soft) block="gravel surface in the rain — mud risk";
+    if (block && state.manual!==s.id){ excluded.push({s,reason:block}); return; }
+    if (block) warnings.push("You asked for "+s.name+", but: "+block+". Honoring your choice — double-check.");
+    let score=s.priority; const reasons=[];
+    if (s.priority<=20) reasons.push("one of your preferred spots");
+    if (state.charge){
+      if (s.charger){ score-=60; reasons.push("charger reaches here and you need 80% by 6:00 AM"); if(s.orientation==="back in"){score-=10; reasons.push("back-in puts the charge port by the cable");} }
+      else { score+=80; reasons.push("no charger here, but you need charge"); }
+    }
+    if (state.rain && s.covered){ score-=35; reasons.push("covered, and it is raining"); }
+    if (state.hot && (s.shade==="full"||s.shade==="afternoon")){ score-=25; reasons.push("shade here on a 34°C day"); }
+    if (state.guests && (s.type==="garden_pad"||s.type==="side_yard")){ score-=20; reasons.push("keeps the driveway and front spots clear for guests"); }
+    if (s.id==="garden"||s.id==="sidegate"){ score+=5; reasons.push("gate involved — a little slower to get in"); }
+    if (state.manual===s.id){ score-=1000; reasons.unshift("you tapped this spot"); }
+    ranked.push({s,score,reasons});
+  });
+  ranked.sort((a,b)=>a.score-b.score);
+  if (state.manual && state.charge){
+    const m=SPOTS.find(s=>s.id===state.manual);
+    if (m && !m.charger) warnings.push(m.name+" has no charger, but you need 80% by 6:00 AM — plug in elsewhere or lower the target.");
+  }
+  return {ranked, excluded, warnings};
+}
+
+function render(){
+  const {ranked, excluded, warnings} = evaluate();
+  const chosen = ranked[0];
+  document.querySelectorAll(".spot").forEach(g=>{
+    g.classList.remove("chosen","excluded","manual");
+    if (chosen && g.dataset.id===chosen.s.id) g.classList.add("chosen");
+    if (excluded.some(e=>e.s.id===g.dataset.id)) g.classList.add("excluded");
+    if (state.manual===g.dataset.id) g.classList.add("manual");
+  });
+  const el=document.getElementById("result");
+  if (!chosen){ el.innerHTML="<strong>No usable spot tonight.</strong>"; return; }
+  const s=chosen.s;
+  const actions=[];
+  if (s.charger) actions.push("set charge limit to 80%");
+  if (state.charge && s.charger) actions.push("start charging now");
+  actions.push(s.sentry? "Sentry Mode on":"Sentry Mode off (trusted spot)");
+  if (s.type==="street") actions.push("lock reminder: street spot");
+  if (state.rain) actions.push("close windows fully (rain)");
+  el.innerHTML =
+    '<div class="muted">Park at Home:</div><div class="chosen-name">'+s.name+'</div>' +
+    '<ul>'+chosen.reasons.map(r=>"<li>"+r+"</li>").join("")+'</ul>' +
+    warnings.map(w=>'<p class="warn">! '+w+"</p>").join("") +
+    '<p><strong>Fallbacks:</strong> '+ranked.slice(1).map(r=>r.s.name).join(", ")+'.</p>' +
+    (excluded.length? '<p class="muted">Ruled out: '+excluded.map(e=>e.s.name+" — "+e.reason).join("; ")+'.</p>':"") +
+    '<p><strong>Navigation sent:</strong> approach via '+s.road+' → spot pin. ' +
+    'Tesla arrival option today: '+(s.tesla||"none (pin only)")+'; orientation: '+s.orientation+'.</p>' +
+    '<p class="muted">On arrival: '+actions.join("; ")+'.</p>';
+}
+render();
+</script>
+</body>
+</html>
